@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a3c7a">
+<title>NEXFIN</title>
+<style>
+:root{
+ --blue:#1a3c7a;--blue2:#2855a0;--bg:#f3f5f9;--card:#fff;
+ --text:#172033;--muted:#718096;--line:#e5e9f0;
+ --green:#168653;--greenbg:#e7f6ee;--red:#d33c45;--redbg:#fff0f0;
+ --orange:#bd791c;--orangebg:#fff5e5;--shadow:0 3px 14px #14213b0b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px}
+body.dark{
+ --bg:#101827;--card:#1b2638;--text:#edf2fa;--muted:#aab6c8;
+ --line:#344156;--greenbg:#163c30;--redbg:#48252a;--orangebg:#47371f;
+ --shadow:0 3px 14px #0003;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:var(--blue);color:white;padding:19px 18px 17px;position:sticky;top:0;z-index:10}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:23px;font-weight:850;letter-spacing:1.5px}
+.header-sub{font-size:12px;opacity:.8;margin-top:3px}
+.header-actions{display:flex;gap:8px}
+.icon-btn{border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:12px;padding:10px 12px;font-size:18px}
+main{max-width:850px;margin:auto;padding:18px 15px 100px}
+.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:8px 0 5px}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:16px;margin:0 0 10px}
+.subtitle{color:var(--muted);font-size:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-title{font-size:14px;color:var(--muted);font-weight:650;margin-bottom:8px}
+.big-money{font-size:32px;font-weight:850;letter-spacing:-1px}
+.money-positive{color:var(--green)}.money-negative{color:var(--red)}
+.hero{background:linear-gradient(135deg,#1a3c7a,#2c5aa5);color:white;border:0;padding:22px}
+.hero .card-title{color:#dce8ff}
+.hero .big-money{font-size:35px}
+.hero-note{font-size:13px;color:#dce8ff;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{padding:15px}
+.stat .value{font-size:21px;font-weight:800;overflow-wrap:anywhere}
+.stat .card-title{font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:700;background:var(--blue);color:white}
+.btn.secondary{background:#e9eef8;color:var(--blue)}
+body.dark .btn.secondary{background:#2b3b55;color:#e8efff}
+.btn.danger{background:var(--red)}
+.btn.success{background:var(--green)}
+.btn.full{width:100%}
+.btn.small-btn{padding:8px 11px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:7px}
+.field input,.field select,.field textarea{
+ width:100%;border:1px solid var(--line);border-radius:11px;padding:13px;
+ background:var(--bg);color:var(--text);min-height:47px;outline:none
+}
+.field textarea{min-height:85px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:20;
+ display:flex;justify-content:space-around;gap:2px;
+ background:var(--card);border-top:1px solid var(--line);
+ padding:8px 3px calc(8px + env(safe-area-inset-bottom));
+ overflow-x:auto
+}
+.nav button{flex:1;min-width:58px;border:0;background:none;color:var(--muted);font-size:10px;font-weight:700;padding:5px 2px}
+.nav button span{display:block;font-size:20px;margin-bottom:4px}
+.nav button.active{color:var(--blue)}
+body.dark .nav button.active{color:#8eb4ff}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800}
+.pill.green{background:var(--greenbg);color:var(--green)}
+.pill.red{background:var(--redbg);color:var(--red)}
+.pill.orange{background:var(--orangebg);color:var(--orange)}
+.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:14px}
+details{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+summary{font-weight:750;cursor:pointer}
+.result{background:var(--bg);border-radius:13px;padding:15px;margin-top:13px}
+.result strong{font-size:23px}
+.progress{height:10px;background:var(--line);border-radius:20px;overflow:hidden;margin:9px 0}
+.progress div{height:100%;background:var(--green);border-radius:20px}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}
+.tabs button{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:9px 13px;background:var(--card);color:var(--text)}
+.tabs button.active{background:var(--blue);color:white;border-color:var(--blue)}
+canvas{width:100%;max-height:230px}
+.hidden{display:none!important}
+@media(min-width:650px){
+ main{padding:25px 22px 110px}
+ .nav{left:50%;transform:translateX(-50%);max-width:850px;border:1px solid var(--line);border-bottom:0;border-radius:17px 17px 0 0}
+}
+@media(max-width:390px){
+ main{padding-left:11px;padding-right:11px}
+ .card{padding:14px}
+ .big-money{font-size:28px}
+ .nav button{font-size:9px}
+ .nav button span{font-size:18px}
+}
+/* ==================================
+   NEXFIN — LIQUID GLASS DESIGN
+================================== */
+
+:root{
+ --glass:rgba(255,255,255,.62);
+ --glass-border:rgba(255,255,255,.75);
+ --glass-shadow:0 12px 40px rgba(40,65,110,.09);
+}
+
+body{
+ background:
+  radial-gradient(ellipse at 10% 5%,rgba(120,170,255,.20),transparent 35%),
+  radial-gradient(ellipse at 90% 35%,rgba(160,195,255,.18),transparent 35%),
+  linear-gradient(145deg,#edf3ff,#f6f8fc 55%,#e9f0fc);
+ background-attachment:fixed;
+}
+
+/* Encabezado de cristal */
+
+header{
+ background:rgba(255,255,255,.68);
+ color:#1a3c7a;
+ border-bottom:1px solid rgba(255,255,255,.8);
+ backdrop-filter:blur(28px) saturate(180%);
+ -webkit-backdrop-filter:blur(28px) saturate(180%);
+ box-shadow:0 5px 25px rgba(30,55,100,.06);
+}
+
+.logo{
+ color:#1a3c7a;
+ letter-spacing:2px;
+}
+
+.header-sub{
+ color:#64748b;
+ opacity:1;
+ font-size:14px;
+ font-weight:600;
+}
+
+.icon-btn{
+ color:#1a3c7a;
+ background:rgba(255,255,255,.65);
+ border:1px solid rgba(255,255,255,.9);
+ box-shadow:0 3px 12px rgba(30,55,100,.08);
+}
+
+/* Tarjetas de cristal */
+
+.card{
+ background:rgba(255,255,255,.66);
+ border:1px solid rgba(255,255,255,.85);
+ border-radius:23px;
+ box-shadow:0 10px 35px rgba(35,65,110,.07);
+ backdrop-filter:blur(22px) saturate(160%);
+ -webkit-backdrop-filter:blur(22px) saturate(160%);
+ transition:transform .2s ease,box-shadow .2s ease;
+}
+
+.card:active{
+ transform:scale(.99);
+}
+
+/* Tarjeta principal */
+
+.hero{
+ background:
+  linear-gradient(135deg,rgba(26,60,122,.94),rgba(62,112,190,.86));
+ border:1px solid rgba(255,255,255,.35);
+ box-shadow:0 15px 40px rgba(26,60,122,.22);
+ backdrop-filter:blur(25px);
+}
+
+.hero .big-money{
+ text-shadow:0 2px 15px rgba(255,255,255,.15);
+}
+
+/* Botones */
+
+.btn{
+ border-radius:15px;
+ box-shadow:0 5px 15px rgba(26,60,122,.13);
+ transition:transform .15s ease,opacity .15s ease;
+}
+
+.btn:active{
+ transform:scale(.97);
+ opacity:.85;
+}
+
+.btn.secondary{
+ background:rgba(225,235,252,.75);
+ border:1px solid rgba(255,255,255,.9);
+}
+
+/* Campos */
+
+.field input,
+.field select,
+.field textarea{
+ background:rgba(255,255,255,.66);
+ border:1px solid rgba(160,180,215,.35);
+ border-radius:15px;
+ backdrop-filter:blur(12px);
+ -webkit-backdrop-filter:blur(12px);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+ border-color:#7ca5ed;
+ box-shadow:0 0 0 4px rgba(70,125,220,.10);
+}
+
+/* Navegación flotante */
+
+.nav{
+ background:rgba(255,255,255,.72);
+ border:1px solid rgba(255,255,255,.9);
+ box-shadow:0 -5px 30px rgba(30,55,100,.08);
+ backdrop-filter:blur(30px) saturate(180%);
+ -webkit-backdrop-filter:blur(30px) saturate(180%);
+}
+
+.nav button{
+ border-radius:13px;
+ transition:background .2s ease;
+}
+
+.nav button.active{
+ background:rgba(55,105,190,.10);
+}
+
+/* Listas y elementos */
+
+.item{
+ border-bottom-color:rgba(130,155,195,.18);
+}
+
+.result{
+ background:rgba(235,242,253,.75);
+ border:1px solid rgba(255,255,255,.8);
+ border-radius:18px;
+}
+
+details{
+ background:rgba(255,255,255,.35);
+ border-color:rgba(150,175,215,.25);
+ border-radius:16px;
+}
+
+.tabs button{
+ border-radius:20px;
+ background:rgba(255,255,255,.6);
+ border-color:rgba(255,255,255,.9);
+}
+
+/* Tema oscuro */
+
+body.dark{
+ background:
+  radial-gradient(ellipse at 10% 5%,rgba(50,90,160,.24),transparent 40%),
+  linear-gradient(145deg,#101827,#17243a);
+}
+
+body.dark header{
+ background:rgba(20,32,52,.78);
+ color:#eaf1ff;
+ border-bottom:1px solid rgba(255,255,255,.10);
+}
+
+body.dark .logo{
+ color:#eaf1ff;
+}
+
+body.dark .header-sub{
+ color:#b7c7e0;
+}
+
+body.dark .icon-btn{
+ background:rgba(255,255,255,.09);
+ color:white;
+ border-color:rgba(255,255,255,.13);
+}
+
+body.dark .card{
+ background:rgba(30,43,65,.72);
+ border-color:rgba(255,255,255,.09);
+}
+
+body.dark .hero{
+ background:linear-gradient(135deg,rgba(25,57,112,.95),rgba(47,83,145,.90));
+}
+
+body.dark .nav{
+ background:rgba(19,30,48,.82);
+ border-color:rgba(255,255,255,.10);
+}
+
+body.dark .field input,
+body.dark .field select,
+body.dark .field textarea{
+ background:rgba(255,255,255,.06);
+ border-color:rgba(255,255,255,.12);
+}
+
+body.dark .result,
+body.dark details{
+ background:rgba(255,255,255,.06);
+ border-color:rgba(255,255,255,.10);
+}
+
+/* Transiciones suaves */
+
+.page.active{
+ animation:glassAppear .3s ease;
+}
+
+@keyframes glassAppear{
+ from{opacity:0;transform:translateY(7px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+
+/* LIQUID GLASS AJUSTABLE — controlado desde Ajustes */
+:root{--glass-panel-alpha:.27}
+body{
+ background-color:#e8effa;
+ background-image:
+  radial-gradient( circle at 12% 8%, rgba(87,145,239,.30), transparent 32%),
+  radial-gradient( circle at 88% 30%, rgba(165,195,245,.34), transparent 34%),
+  radial-gradient( circle at 48% 88%, rgba(125,165,225,.20), transparent 38%),
+  linear-gradient(145deg,#eaf1fc,#f5f8ff 55%,#e5edfa);
+ background-attachment:fixed;
+}
+header,.card,.nav,.field input,.field select,.field textarea,.result,details,.tabs button,.icon-btn,.btn.secondary{
+ background-color:rgba(255,255,255,var(--glass-panel-alpha)) !important;
+ border:1px solid rgba(255,255,255,.68);
+ backdrop-filter:blur(28px) saturate(185%);
+ -webkit-backdrop-filter:blur(28px) saturate(185%);
+ box-shadow:0 10px 32px rgba(34,65,120,.075),inset 0 1px 0 rgba(255,255,255,.35);
+}
+header{color:#1a3c7a;border-bottom-color:rgba(255,255,255,.65)}
+.logo,.icon-btn{color:#1a3c7a}
+.header-sub{color:#536987}
+.card{border-radius:23px}
+.hero{
+ background:linear-gradient(135deg,rgba(26,60,122,.94),rgba(62,112,190,.86)) !important;
+ color:white;border-color:rgba(255,255,255,.38);
+}
+.hero .card-title,.hero .hero-note{color:#e4edff}
+.nav{background-color:rgba(255,255,255,var(--glass-panel-alpha)) !important}
+.field input,.field select,.field textarea{color:var(--text)}
+.btn.secondary{color:var(--blue)}
+/* Barra inferior Liquid Glass con indicador elastico */
+.nav{
+ position:fixed;
+ isolation:isolate;
+ overflow-x:auto;
+ overflow-y:hidden;
+ border:1px solid rgba(255,255,255,.48) !important;
+ border-bottom:0 !important;
+ background:rgba(238,245,255,calc(var(--glass-panel-alpha) + .10)) !important;
+ box-shadow:0 -9px 35px rgba(36,67,120,.13),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(255,255,255,.18) !important;
+ backdrop-filter:blur(34px) saturate(210%) !important;
+ -webkit-backdrop-filter:blur(34px) saturate(210%) !important;
+ scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav-liquid-indicator{
+ position:absolute;
+ z-index:0;
+ left:0;
+ top:6px;
+ bottom:calc(6px + env(safe-area-inset-bottom));
+ width:0;
+ border-radius:16px;
+ pointer-events:none;
+ opacity:1;
+ background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(202,222,255,.34) 55%,rgba(255,255,255,.22));
+ border:1px solid rgba(255,255,255,.82);
+ box-shadow:0 5px 18px rgba(50,91,160,.13),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(80,125,195,.12);
+ backdrop-filter:blur(22px) saturate(220%);
+ -webkit-backdrop-filter:blur(22px) saturate(220%);
+ transform:translate3d(0,0,0);
+ transition:transform .62s cubic-bezier(.22,1.35,.36,1),width .42s cubic-bezier(.22,1.2,.36,1),border-radius .35s ease;
+ will-change:transform,width;
+}
+.nav-liquid-indicator:before{
+ content:"";
+ position:absolute;
+ inset:1px 10% auto;
+ height:38%;
+ border-radius:inherit;
+ background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,0));
+ filter:blur(2px);
+}
+.nav button{
+ position:relative;
+ z-index:1;
+ flex:1 0 58px;
+ min-width:58px;
+ border-radius:14px;
+ transition:color .28s ease,transform .42s cubic-bezier(.2,1.4,.4,1);
+ -webkit-tap-highlight-color:transparent;
+}
+.nav button.active{
+ color:#174b9b !important;
+ background:transparent !important;
+ transform:translateY(-1px);
+}
+.nav button span{transition:transform .42s cubic-bezier(.2,1.5,.4,1),filter .3s ease}
+.nav button.active span{transform:scale(1.13);filter:drop-shadow(0 2px 3px rgba(45,90,160,.18))}
+body.dark .nav{
+ background:rgba(16,27,45,calc(var(--glass-panel-alpha) + .18)) !important;
+ border-color:rgba(255,255,255,.20) !important;
+ box-shadow:0 -9px 35px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+body.dark .nav-liquid-indicator{
+ background:linear-gradient(145deg,rgba(126,166,230,.34),rgba(75,112,177,.20) 55%,rgba(255,255,255,.09));
+ border-color:rgba(210,228,255,.34);
+ box-shadow:0 5px 18px rgba(0,0,0,.20),inset 0 1px 1px rgba(255,255,255,.28);
+}
+body.dark .nav button.active{color:#eaf2ff !important}
+@media(prefers-reduced-motion:reduce){
+ .nav-liquid-indicator,.nav button,.nav button span{transition:none!important}
+}
+
+.glass-slider{
+ display:block;width:100%;height:9px;margin:15px 0 12px;
+ accent-color:#3975d0;cursor:pointer;
+}
+body.dark{
+ background-color:#101827;
+ background-image:
+  radial-gradient(circle at 12% 8%,rgba(54,104,184,.35),transparent 34%),
+  radial-gradient(circle at 88% 30%,rgba(67,93,145,.28),transparent 36%),
+  linear-gradient(145deg,#101827,#17243a);
+ background-attachment:fixed;
+}
+body.dark header,body.dark .card,body.dark .nav,
+body.dark .field input,body.dark .field select,body.dark .field textarea,
+body.dark .result,body.dark details,body.dark .tabs button,
+body.dark .icon-btn,body.dark .btn.secondary{
+ background-color:rgba(20,30,48,var(--glass-panel-alpha)) !important;
+ border-color:rgba(255,255,255,.16);
+ box-shadow:0 10px 32px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.07);
+}
+body.dark header,body.dark .logo,body.dark .icon-btn{color:#eaf1ff}
+body.dark .header-sub{color:#b7c7e0}
+body.dark .hero{background:linear-gradient(135deg,rgba(25,57,112,.96),rgba(47,83,145,.92)) !important}
+body.dark .btn.secondary{color:#e8efff}
+
+
+
+/* NEXFIN PREMIUM MOTION — profundidad, reflejos y transiciones */
+body{position:relative;isolation:isolate}
+body:before{
+ content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 18% 24%,rgba(118,169,255,.15),transparent 28%),
+  radial-gradient(ellipse at 82% 72%,rgba(154,190,255,.13),transparent 30%);
+ filter:blur(24px);opacity:.9;
+ animation:ambientDrift 22s ease-in-out infinite alternate;
+}
+@keyframes ambientDrift{
+ 0%{transform:translate3d(-1.5%,0,0) scale(1)}
+ 50%{transform:translate3d(1.5%,-1%,0) scale(1.035)}
+ 100%{transform:translate3d(0,1.5%,0) scale(1.015)}
+}
+.page.active{
+ animation:premiumPageIn .48s cubic-bezier(.2,.85,.25,1) both;
+ transform-origin:50% 10%;
+}
+@keyframes premiumPageIn{
+ 0%{opacity:0;filter:blur(7px);transform:translate3d(0,13px,0) scale(.992)}
+ 65%{opacity:1;filter:blur(0);transform:translate3d(0,-1px,0) scale(1.002)}
+ 100%{opacity:1;filter:blur(0);transform:translate3d(0,0,0) scale(1)}
+}
+.card{
+ position:relative;
+ background-image:radial-gradient(330px circle at var(--pointer-x,50%) var(--pointer-y,0%),rgba(255,255,255,.34),transparent 72%);
+ transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s ease,border-color .38s ease;
+}
+.card:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(118deg,transparent 18%,rgba(255,255,255,.16) 42%,transparent 64%);
+ background-size:230% 100%;background-position:120% 0;
+ opacity:0;transition:opacity .35s ease;
+}
+.card:active:after{opacity:.8;background-position:-30% 0;transition:background-position .7s ease,opacity .2s ease}
+@media(hover:hover) and (pointer:fine){
+ .card:hover{transform:translateY(-2px);box-shadow:0 16px 42px rgba(35,65,110,.12),inset 0 1px 0 rgba(255,255,255,.48);border-color:rgba(255,255,255,.98)}
+ .card:hover:after{opacity:.7;background-position:-30% 0;transition:background-position .9s ease,opacity .25s ease}
+ .btn:hover{transform:translateY(-1px);filter:brightness(1.035)}
+}
+.btn{transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .25s ease,box-shadow .25s ease}
+.btn:active{transform:scale(.965)}
+.field input,.field select,.field textarea{
+ transition:border-color .25s ease,box-shadow .25s ease,background-color .25s ease,transform .25s ease;
+}
+.field input:focus,.field select:focus,.field textarea:focus{transform:translateY(-1px)}
+.nav{transition:box-shadow .35s ease,background-color .35s ease}
+.nav-liquid-indicator{filter:drop-shadow(0 3px 5px rgba(62,105,180,.12))}
+body.dark:before{
+ background:radial-gradient(ellipse at 18% 24%,rgba(74,119,202,.16),transparent 30%),radial-gradient(ellipse at 82% 72%,rgba(79,105,160,.13),transparent 32%);
+}
+body.dark .card{background-image:radial-gradient(330px circle at var(--pointer-x,50%) var(--pointer-y,0%),rgba(190,215,255,.10),transparent 72%)}
+@media(prefers-reduced-motion:reduce){
+ body:before{animation:none!important}
+ .page.active{animation:none!important}
+ .card,.btn,.field input,.field select,.field textarea,.nav{transition:none!important}
+ .card:after{display:none!important}
+}
+
+
+.sale-panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+.sale-panel h3{margin:0 0 14px}
+.sale-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sale-info-box{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}
+.sale-info-box span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.sale-info-box strong{font-size:18px;overflow-wrap:anywhere}
+.stock-message{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--greenbg);color:var(--green);margin-top:10px}
+.stock-message.error{background:var(--redbg);color:var(--red);font-weight:700}
+#saveMovementBtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+
+/* Ventana de edición de productos: contraste correcto en ambos temas */
+dialog#editProductDialog{
+ background:var(--card);
+ color:var(--text);
+ border:1px solid var(--line);
+ color-scheme:light;
+}
+dialog#editProductDialog .field label,
+dialog#editProductDialog h2{color:var(--text)}
+dialog#editProductDialog .field input{
+ background:var(--bg);
+ color:var(--text);
+ border:1px solid var(--line);
+ caret-color:var(--text);
+}
+dialog#editProductDialog .field input::placeholder{color:var(--muted)}
+dialog#editProductDialog .field input:focus{
+ border-color:var(--blue2);
+ box-shadow:0 0 0 3px rgba(40,85,160,.16);
+}
+dialog#editProductDialog::backdrop{background:rgba(5,12,24,.58);backdrop-filter:blur(3px)}
+body.dark dialog#editProductDialog{
+ background:#1b2638;
+ color:#edf2fa;
+ border-color:#40516b;
+ color-scheme:dark;
+}
+body.dark dialog#editProductDialog .field label,
+body.dark dialog#editProductDialog h2{color:#f1f5fc}
+body.dark dialog#editProductDialog .field input{
+ background:#111c2d;
+ color:#f1f5fc;
+ border-color:#52627a;
+}
+body.dark dialog#editProductDialog .field input::placeholder{color:#aab6c8}
+body.dark dialog#editProductDialog .field input:focus{
+ border-color:#8eb4ff;
+ box-shadow:0 0 0 3px rgba(142,180,255,.18);
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="header-row">
+  <div>
+   <div class="logo">NEXFIN</div>
+    <div class="header-sub" id="greetingText">Hola 👋</div>
+  </div>
+  <div class="header-actions">
+   <button class="icon-btn" onclick="togglePrivacy()" aria-label="Ocultar importes">◉</button>
+   <button class="icon-btn" onclick="showPage('ajustes')" aria-label="Ajustes">⚙</button>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="page active" id="page-inicio">
+ <h1>Inicio</h1>
+ <p class="subtitle">Tu situación financiera de un vistazo.</p>
+ <div class="card hero">
+  <div class="card-title">DINERO LÍQUIDO DISPONIBLE</div>
+  <div class="big-money" id="liquidTotal">$0</div>
+  <div class="hero-note">Dinero disponible en tus cuentas. Este es el importe que tenés para usar.</div>
+ </div>
+ <div class="grid">
+  <div class="card stat">
+   <div class="card-title">Patrimonio total</div>
+   <div class="value" id="netWorth">$0</div>
+   <div class="muted">Activos menos deudas</div>
+  </div>
+  <div class="card stat">
+   <div class="card-title">Inventario</div>
+   <div class="value" id="inventoryValue">$0</div>
+   <div class="muted">Valor de tus productos</div>
+  </div>
+  <div class="card stat">
+   <div class="card-title">Te deben</div>
+   <div class="value money-positive" id="owedTotal">$0</div>
+  </div>
+  <div class="card stat">
+   <div class="card-title">Tenés que pagar</div>
+   <div class="value money-negative" id="payableTotal">$0</div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Actividad reciente</h2><button class="btn secondary small-btn" onclick="showPage('movimientos')">Ver todos</button></div>
+  <div id="recentActivity"><div class="empty">Todavía no hay movimientos.</div></div>
+ </div>
+ <div class="actions">
+  <button class="btn" onclick="showPage('nuevo')">＋ Nuevo movimiento</button>
+  <button class="btn secondary" onclick="showPage('cuentas')">Mis cuentas</button>
+ </div>
+</section>
+
+<section class="page" id="page-nuevo">
+ <h1>Nuevo movimiento</h1>
+ <p class="subtitle">Registrá ingresos, gastos o ventas de tus productos.</p>
+ <div class="card" id="movementFormCard">
+  <div class="field">
+   <label>Tipo de movimiento</label>
+   <select id="movType" onchange="updateSaleFields()"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option><option value="venta">Venta</option></select>
+  </div>
+  <div id="saleFields" class="sale-panel" style="display:none">
+   <h3>Detalle de la venta</h3>
+   <div class="field"><label>Producto</label><select id="saleProduct" onchange="selectSaleProduct()"></select></div>
+   <div class="sale-info-grid">
+    <div class="sale-info-box"><span>Precio por unidad</span><strong id="saleUnitPriceDisplay">—</strong></div>
+    <div class="sale-info-box"><span>Stock disponible</span><strong id="saleStockDisplay">—</strong></div>
+   </div>
+   <div class="field" style="margin-top:14px"><label>Cantidad que lleva el cliente</label><input id="saleQty" type="number" min="1" step="1" value="1" oninput="updateSaleAmount()"></div>
+   <div id="saleStockInfo" class="stock-message" aria-live="polite">Elegí un producto para ver el stock disponible.</div>
+  </div>
+  <div class="field" id="movAmountField">
+   <label id="movAmountLabel">Importe</label>
+   <input id="movAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 15000">
+   <div id="saleAmountHint" class="muted" style="display:none;margin-top:5px">Se calcula automáticamente, pero podés cambiar el importe si acordaste otro precio.</div>
+  </div>
+  <div class="field">
+   <label>¿A qué cuenta va el dinero?</label>
+   <select id="movAccount"></select>
+  </div>
+  <div class="field" id="movCategoryField">
+   <label>Categoría</label>
+   <select id="movCategory"><option>Ventas</option><option>Trabajo</option><option>Comida</option><option>Transporte</option><option>Compras</option><option>Servicios</option><option>Negocio</option><option>Otros</option></select>
+  </div>
+  <div class="field">
+   <label>Descripción <span class="muted">(opcional)</span></label>
+   <input id="movDescription" placeholder="¿De qué fue este movimiento?">
+  </div>
+  <button class="btn full" id="saveMovementBtn" onclick="addMovement()">Guardar movimiento</button>
+ </div>
+</section>
+
+<section class="page" id="page-cuentas">
+ <h1>Cuentas</h1>
+ <p class="subtitle">El dinero que tenés en cada lugar.</p>
+ <div class="card">
+  <div class="row"><h2>Mis cuentas</h2><button class="btn small-btn" onclick="addAccount()">＋ Agregar</button></div>
+  <div id="accountsList"></div>
+ </div>
+</section>
+
+<section class="page" id="page-movimientos">
+ <h1>Movimientos</h1>
+ <p class="subtitle">Ingresos y gastos registrados.</p>
+ <div class="card">
+  <div id="movementsList"></div>
+ </div>
+</section>
+
+<section class="page" id="page-productos">
+ <h1>Productos e inventario</h1>
+ <p class="subtitle">Controlá tus productos, costos y cantidades.</p>
+ <div class="card">
+  <h2>Agregar producto</h2>
+  <div class="field"><label>Nombre</label><input id="prodName" placeholder="Nombre del producto"></div>
+  <div class="form-grid">
+   <div class="field"><label>Costo unitario</label><input id="prodCost" type="number" min="0" step="0.01" placeholder="0"></div>
+   <div class="field"><label>Precio de venta</label><input id="prodPrice" type="number" min="0" step="0.01" placeholder="Ej. 5000"></div>
+   <div class="field"><label>Cantidad</label><input id="prodQty" type="number" min="0" step="1" placeholder="0"></div>
+  </div>
+  <button class="btn full" onclick="addProduct()">Guardar producto</button>
+ </div>
+ <div class="card"><h2>Inventario</h2><div id="productsList"></div></div>
+</section>
+
+<dialog id="editProductDialog" style="border:0;border-radius:18px;padding:22px;width:min(460px,calc(100% - 32px));box-shadow:0 18px 60px #0004">
+ <form id="editProductForm" onsubmit="saveProductEdit(event)">
+  <h2 style="margin-top:0">Editar producto</h2>
+  <input type="hidden" id="editProductId">
+  <div class="field"><label>Nombre</label><input id="editProductName" required></div>
+  <div class="form-grid">
+   <div class="field"><label>Costo unitario</label><input id="editProductCost" type="number" min="0" step="0.01" required></div>
+   <div class="field"><label>Precio de venta</label><input id="editProductPrice" type="number" min="0" step="0.01" required></div>
+   <div class="field"><label>Stock</label><input id="editProductQty" type="number" min="0" step="1" required></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn secondary" style="flex:1" onclick="document.getElementById('editProductDialog').close()">Cancelar</button><button type="submit" class="btn" style="flex:1">Guardar cambios</button></div>
+ </form>
+</dialog>
+
+<section class="page" id="page-ecommerce">
+ <h1>Centro e-commerce</h1>
+ <p class="subtitle">Calculá precios, costos y ganancias de tus productos.</p>
+ <div class="card">
+  <h2>Calculadora de rentabilidad</h2>
+  <div class="field"><label>Nombre del producto</label><input id="calcName" placeholder="Ej. Sellador portátil"></div>
+  <div class="form-grid">
+   <div class="field"><label>Costo del producto</label><input id="calcCost" type="number" min="0" placeholder="0"></div>
+   <div class="field"><label>Precio de venta</label><input id="calcPrice" type="number" min="0" placeholder="0"></div>
+  </div>
+  <details>
+   <summary>Agregar comisiones y otros gastos</summary>
+   <div class="field"><label>Comisión porcentual (%)</label><input id="calcFee" type="number" min="0" step="0.01" value="0"></div>
+   <div class="field"><label>Comisión fija</label><input id="calcFixed" type="number" min="0" value="0"></div>
+   <div class="field"><label>Envío y otros gastos</label><input id="calcExtra" type="number" min="0" value="0"></div>
+  </details>
+  <button class="btn full" onclick="calculateProfit()">Calcular rentabilidad</button>
+  <div id="profitResult"></div>
+ </div>
+ <div class="card">
+  <h2>Calculadora de packs</h2>
+  <p class="muted">Compará cuánto ganás al vender varias unidades juntas.</p>
+  <div class="field"><label>Costo de una unidad</label><input id="packCost" type="number" min="0" placeholder="0"></div>
+  <div class="field"><label>Precio del pack</label><input id="packPrice" type="number" min="0" placeholder="0"></div>
+  <div class="field"><label>Cantidad de unidades</label><input id="packQty" type="number" min="1" value="2"></div>
+  <div class="field"><label>Gastos totales del pack</label><input id="packExtra" type="number" min="0" value="0"></div>
+  <button class="btn full" onclick="calculatePack()">Calcular pack</button>
+  <div id="packResult"></div>
+ </div>
+ <div class="card"><h2>Catálogo rentable</h2><div id="catalogList"></div></div>
+</section>
+<section class="page" id="page-deudas">
+ <h1>Deudas y cobros</h1>
+ <p class="subtitle">Separá claramente la plata que tenés que cobrar de la que tenés que pagar.</p>
+ <div class="grid">
+  <div class="card stat">
+   <span class="pill green">TE DEBEN</span>
+   <div class="value money-positive" id="debtOwed">$0</div>
+  </div>
+  <div class="card stat">
+   <span class="pill red">TENÉS QUE PAGAR</span>
+   <div class="value money-negative" id="debtPay">$0</div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Registrar deuda o cobro</h2>
+  <div class="field">
+   <label>Tipo</label>
+   <select id="debtType"><option value="owed">Me deben dinero</option><option value="pay">Tengo que pagar</option></select>
+  </div>
+  <div class="field"><label>Persona o entidad</label><input id="debtPerson" placeholder="Nombre"></div>
+  <div class="field"><label>Importe</label><input id="debtAmount" type="number" min="0" placeholder="0"></div>
+  <div class="field"><label>Vencimiento</label><input id="debtDate" type="date"></div>
+  <button class="btn full" onclick="addDebt()">Guardar</button>
+ </div>
+ <div class="card"><h2>Plata que tenés que cobrar</h2><div id="owedList"></div></div>
+ <div class="card"><h2>Plata que tenés que pagar</h2><div id="payList"></div></div>
+</section>
+
+<section class="page" id="page-estadisticas">
+ <h1>Análisis avanzado</h1>
+ <p class="subtitle">Entendé cómo se mueve tu dinero.</p>
+ <div class="grid">
+  <div class="card stat"><div class="card-title">Ingresos registrados</div><div class="value money-positive" id="statsIncome">$0</div></div>
+  <div class="card stat"><div class="card-title">Gastos registrados</div><div class="value money-negative" id="statsExpense">$0</div></div>
+ </div>
+ <div class="card">
+  <h2>Ingresos vs. gastos</h2>
+  <p class="muted">Últimos seis meses</p>
+  <canvas id="monthlyChart" height="210"></canvas>
+  <div id="chartLegend" class="muted"></div>
+ </div>
+ <div class="card">
+  <h2>Distribución de gastos</h2>
+  <canvas id="categoryChart" height="210"></canvas>
+  <div id="categoryLegend" class="small"></div>
+ </div>
+ <div class="card">
+  <h2>Resumen de patrimonio</h2>
+  <div id="assetSummary"></div>
+ </div>
+</section>
+
+<section class="page" id="page-objetivos">
+ <h1>Objetivos de ahorro</h1>
+ <p class="subtitle">Ponete metas y seguí cuánto te falta para alcanzarlas.</p>
+ <div class="card">
+  <h2>Crear un objetivo</h2>
+  <div class="field"><label>Nombre del objetivo</label><input id="goalName" placeholder="Ej. Comprar una computadora"></div>
+  <div class="field"><label>Monto que querés alcanzar</label><input id="goalTarget" type="number" min="1" placeholder="0"></div>
+  <div class="field"><label>Ya tengo ahorrado</label><input id="goalSaved" type="number" min="0" value="0"></div>
+  <button class="btn full" onclick="addGoal()">Crear objetivo</button>
+ </div>
+ <div class="card"><h2>Mis objetivos</h2><div id="goalsList"></div></div>
+</section>
+
+<section class="page" id="page-ajustes">
+ <h1>Ajustes</h1>
+ <p class="subtitle">Personalizá tu experiencia en NEXFIN.</p>
+ <div class="card">
+  <h2>Perfil</h2>
+  <div class="field"><label>Tu nombre</label><input id="profileName" placeholder="Mi nombre"></div>
+  <div class="field">
+   <label>Moneda</label>
+   <select id="currency">
+    <option value="ARS">Peso argentino ($)</option>
+    <option value="USD">Dólar estadounidense (US$)</option>
+    <option value="EUR">Euro (€)</option>
+    <option value="UYU">Peso uruguayo ($U)</option>
+   </select>
+  </div>
+  <button class="btn" onclick="saveSettings()">Guardar perfil</button>
+ </div>
+ <div class="card">
+  <h2>Apariencia</h2>
+  <div class="row">
+   <div><strong>Tema oscuro</strong><div class="muted">Cambiá la apariencia de la aplicación.</div></div>
+   <input id="darkToggle" type="checkbox" onchange="setTheme(this.checked)" style="width:24px;height:24px">
+  </div>
+ </div>
+ <div class="card" id="glassSettingsCard">
+  <h2>Liquid Glass</h2>
+  <p class="muted">Ajustá qué tan transparente se ven las tarjetas y los paneles.</p>
+  <div class="row" style="margin:14px 0 8px">
+   <strong>Transparencia</strong>
+   <strong id="glassValue">78%</strong>
+  </div>
+  <input id="glassSlider" class="glass-slider" type="range" min="0" max="100" step="1" value="78" oninput="setGlassTransparency(this.value)" aria-label="Nivel de transparencia Liquid Glass">
+  <div class="row muted"><span>Más opaco</span><span>Más transparente</span></div>
+  <p class="muted" style="margin:12px 0 0">El cambio se aplica automáticamente y queda guardado.</p>
+ </div>
+ <div class="card">
+  <h2>Privacidad</h2>
+  <div class="row">
+   <div><strong>Ocultar importes</strong><div class="muted">Esconde saldos y cantidades en pantalla.</div></div>
+   <input id="privacyToggle" type="checkbox" onchange="setPrivacy(this.checked)" style="width:24px;height:24px">
+  </div>
+ </div>
+ <div class="card">
+  <h2>Copia de seguridad</h2>
+  <p class="muted">Exportá tus datos para guardarlos o importá una copia anterior.</p>
+  <div class="actions">
+   <button class="btn" onclick="exportBackup()">Exportar respaldo</button>
+   <button class="btn secondary" onclick="document.getElementById('backupFile').click()">Importar respaldo</button>
+   <input id="backupFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)">
+  </div>
+ </div>
+ <div class="card">
+  <h2>Acceso rápido</h2>
+  <button class="btn full" onclick="showPage('ecommerce')">Abrir calculadora de rentabilidad</button>
+ </div>
+</section>
+</main>
+
+<nav class="nav">
+ <span class="nav-liquid-indicator" aria-hidden="true"></span>
+ <button class="active" data-page="inicio" onclick="showPage('inicio')"><span>⌂</span>Inicio</button>
+ <button data-page="cuentas" onclick="showPage('cuentas')"><span>▣</span>Cuentas</button>
+ <button data-page="nuevo" onclick="showPage('nuevo')"><span>＋</span>Nuevo</button>
+ <button data-page="productos" onclick="showPage('productos')"><span>▤</span>Productos</button>
+ <button data-page="ecommerce" onclick="showPage('ecommerce')"><span>🛒</span>Ventas</button>
+ <button data-page="deudas" onclick="showPage('deudas')"><span>⇄</span>Deudas</button>
+ <button data-page="estadisticas" onclick="showPage('estadisticas')"><span>▥</span>Análisis</button>
+ <button data-page="objetivos" onclick="showPage('objetivos')"><span>◎</span>Objetivos</button>
+</nav>
+
+<script>
+"use strict";
+
+const KEY="nexfin_data_v3";
+const defaults={
+ accounts:[{id:1,name:"Efectivo",balance:0},{id:2,name:"Banco",balance:0}],
+ movements:[],products:[],debts:[],goals:[],catalog:[],
+ settings:{name:"",currency:"ARS",dark:false,privacy:false,glassTransparency:78}
+};
+let data=loadData();
+
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  if(saved&&typeof saved==="object"){
+   return {...structuredClone(defaults),...saved,
+    settings:{...defaults.settings,...(saved.settings||{})}};
+  }
+ }catch(e){console.warn("No se pudieron leer los datos guardados.",e)}
+ return structuredClone(defaults);
+}
+function saveData(){
+ try{localStorage.setItem(KEY,JSON.stringify(data))}
+ catch(e){alert("No se pudieron guardar los datos. Revisá el espacio disponible del navegador.")}
+}
+function money(n){
+ const value=Number(n)||0;
+ const currency=data.settings.currency||"ARS";
+ try{return new Intl.NumberFormat("es-AR",{style:"currency",currency,maximumFractionDigits:2}).format(value)}
+ catch(e){return "$"+value.toLocaleString("es-AR")}
+}
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function id(){return Date.now()+Math.floor(Math.random()*1000)}
+function totalAccounts(){return data.accounts.reduce((s,a)=>s+(Number(a.balance)||0),0)}
+function inventoryTotal(){return data.products.reduce((s,p)=>s+(Number(p.cost)||0)*(Number(p.qty)||0),0)}
+function owedTotal(){return data.debts.filter(d=>d.type==="owed").reduce((s,d)=>s+d.amount,0)}
+function payTotal(){return data.debts.filter(d=>d.type==="pay").reduce((s,d)=>s+d.amount,0)}
+function netWorth(){return totalAccounts()+inventoryTotal()+owedTotal()-payTotal()}
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById("page-"+name);
+ if(page)page.classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ updateNavIndicator();
+ if(name==="nuevo"){refreshAccountOptions();refreshSaleProductOptions();updateSaleFields();}
+ if(name==="estadisticas")renderStats();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function updateNavIndicator(){
+ const nav=document.querySelector(".nav");
+ const active=nav?.querySelector("button.active");
+ const indicator=nav?.querySelector(".nav-liquid-indicator");
+ if(!nav||!active||!indicator)return;
+ const navRect=nav.getBoundingClientRect();
+ const buttonRect=active.getBoundingClientRect();
+ const x=buttonRect.left-navRect.left+nav.scrollLeft;
+ indicator.style.width=buttonRect.width+"px";
+ indicator.style.transform=`translate3d(${x}px,0,0)`;
+}
+window.addEventListener("resize",()=>requestAnimationFrame(updateNavIndicator));
+window.addEventListener("load",()=>requestAnimationFrame(updateNavIndicator));
+
+function refreshAccountOptions(){
+ const sel=document.getElementById("movAccount");
+ if(!sel)return;
+ sel.innerHTML=data.accounts.map(a=>`<option value="${a.id}">${safe(a.name)}</option>`).join("");
+}
+function renderAll(){
+ document.body.classList.toggle("dark",!!data.settings.dark);
+ requestAnimationFrame(updateNavIndicator);
+ document.getElementById("profileName").value=data.settings.name||"";
+const userName = data.settings.name.trim();
+document.getElementById("greetingText").textContent =
+ userName ? `Hola, ${userName} 👋` : "Hola 👋";
+ document.getElementById("currency").value=data.settings.currency||"ARS";
+ document.getElementById("darkToggle").checked=!!data.settings.dark;
+ document.getElementById("privacyToggle").checked=!!data.settings.privacy;
+ const glassValue=Math.max(0,Math.min(100,Number(data.settings.glassTransparency ?? 78)));
+ document.getElementById("glassSlider").value=glassValue;
+ document.getElementById("glassValue").textContent=glassValue+"%";
+ applyGlassTransparency();
+ refreshAccountOptions();
+ refreshSaleProductOptions();
+ renderHome();renderAccounts();renderMovements();renderProducts();
+ renderDebts();renderGoals();renderCatalog();applyPrivacy();
+}
+function renderHome(){
+ document.getElementById("liquidTotal").textContent=money(totalAccounts());
+ document.getElementById("netWorth").textContent=money(netWorth());
+ document.getElementById("inventoryValue").textContent=money(inventoryTotal());
+ document.getElementById("owedTotal").textContent=money(owedTotal());
+ document.getElementById("payableTotal").textContent=money(payTotal());
+ const recent=[...data.movements].sort((a,b)=>b.date-a.date).slice(0,5);
+ document.getElementById("recentActivity").innerHTML=recent.length?recent.map(m=>`
+  <div class="item row">
+   <div><strong>${safe(m.description||m.category)}</strong><div class="muted">${m.type==="venta"?"Venta":safe(m.category)} · ${new Date(m.date).toLocaleDateString("es-AR")}</div>${m.productId!==undefined&&m.quantity?`<div class="muted" style="margin-top:5px">${safe(m.productName)}: ${m.quantity} × ${money(m.unitPrice)} = ${money(m.amount)} · Stock restante: ${m.stockAfter}</div>`:""}</div>
+   <strong class="${(m.type==="ingreso"||m.type==="venta")?"money-positive":"money-negative"}">${(m.type==="ingreso"||m.type==="venta")?"+":"−"}${money(m.amount)}</strong>
+  </div>`).join(""):'<div class="empty">Todavía no hay movimientos.</div>';
+}
+function renderAccounts(){
+ document.getElementById("accountsList").innerHTML=data.accounts.length?data.accounts.map(a=>`
+  <div class="item row">
+   <div><strong>${safe(a.name)}</strong><div class="muted">Saldo de la cuenta</div></div>
+   <div style="text-align:right"><strong>${money(a.balance)}</strong>
+   <div><button class="btn secondary small-btn" onclick="editAccount(${a.id})">Editar</button></div></div>
+  </div>`).join(""):'<div class="empty">No tenés cuentas creadas.</div>';
+}
+function renderMovements(){
+ const list=[...data.movements].sort((a,b)=>b.date-a.date);
+ document.getElementById("movementsList").innerHTML=list.length?list.map(m=>`
+  <div class="item row">
+   <div><strong>${safe(m.description||m.category)}</strong><div class="muted">${m.type==="venta"?"Venta":safe(m.category)} · ${safe(m.accountName)} · ${new Date(m.date).toLocaleDateString("es-AR")}</div>${m.productId!==undefined&&m.quantity?`<div class="muted" style="margin-top:5px">${safe(m.productName)}: ${m.quantity} × ${money(m.unitPrice)} = ${money(m.amount)} · Stock restante: ${m.stockAfter}</div>`:""}</div>
+   <div style="text-align:right"><strong class="${(m.type==="ingreso"||m.type==="venta")?"money-positive":"money-negative"}">${(m.type==="ingreso"||m.type==="venta")?"+":"−"}${money(m.amount)}</strong>
+   <div><button class="btn danger small-btn" onclick="deleteMovement(${m.id})">Eliminar</button></div></div>
+  </div>`).join(""):'<div class="empty">Todavía no registraste movimientos.</div>';
+}
+function renderProducts(){
+ document.getElementById("productsList").innerHTML=data.products.length?data.products.map(p=>`
+  <div class="item row">
+   <div><strong>${safe(p.name)}</strong><div class="muted">${p.qty} unidades · Costo ${money(p.cost)} c/u · Venta ${money(p.price||0)} c/u</div></div>
+   <div style="text-align:right"><strong>${money(p.qty*p.cost)}</strong>
+   <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px"><button class="btn secondary small-btn" onclick="editProduct(${p.id})">Editar</button><button class="btn danger small-btn" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>
+  </div>`).join(""):'<div class="empty">Todavía no agregaste productos.</div>';
+}
+function updateSaleFields(){
+ const type=document.getElementById("movType").value;
+ const isSale=type==="venta";
+ document.getElementById("saleFields").style.display=isSale?"block":"none";
+ document.getElementById("movCategoryField").style.display=isSale?"none":"block";
+ document.getElementById("movAmountLabel").textContent=isSale?"Importe total de la venta":"Importe";
+ document.getElementById("saleAmountHint").style.display=isSale?"block":"none";
+ if(isSale){document.getElementById("movCategory").value="Ventas";refreshSaleProductOptions();}
+ validateSaleStock();
+}
+function refreshSaleProductOptions(){
+ const sel=document.getElementById("saleProduct");if(!sel)return;
+ const previous=sel.value;
+ sel.innerHTML=data.products.length?'<option value="">Seleccioná un producto</option>'+data.products.map(p=>`<option value="${p.id}">${safe(p.name)} — ${p.qty} disponibles</option>`).join(""):'<option value="">No hay productos cargados</option>';
+ if(data.products.some(p=>String(p.id)===previous))sel.value=previous;
+ selectSaleProduct();
+}
+function selectSaleProduct(){
+ const productId=Number(document.getElementById("saleProduct").value);
+ const product=data.products.find(p=>p.id===productId);
+ document.getElementById("saleUnitPriceDisplay").textContent=product?money(Number(product.price)||0):"—";
+ document.getElementById("saleStockDisplay").textContent=product?`${product.qty} unidades`:"—";
+ updateSaleAmount();
+}
+function updateSaleAmount(){
+ const productId=Number(document.getElementById("saleProduct")?.value);
+ const product=data.products.find(p=>p.id===productId);
+ const qty=Number(document.getElementById("saleQty")?.value);
+ const price=product?Number(product.price):0;
+ const amountInput=document.getElementById("movAmount");
+ if(product&&Number.isInteger(qty)&&qty>0&&Number.isFinite(price)&&price>0)amountInput.value=(qty*price).toFixed(2);
+ else amountInput.value="";
+ validateSaleStock();
+}
+function validateSaleStock(){
+ const isSale=document.getElementById("movType")?.value==="venta";
+ const productId=Number(document.getElementById("saleProduct")?.value);
+ const product=data.products.find(p=>p.id===productId);
+ const qty=Number(document.getElementById("saleQty")?.value);
+ const info=document.getElementById("saleStockInfo");
+ const button=document.getElementById("saveMovementBtn");
+ if(!isSale){button.disabled=false;return true;}
+ let message="Elegí un producto para ver el stock disponible.";let invalid=false;
+ if(product){
+  if(!Number.isInteger(qty)||qty<1){message="Ingresá una cantidad válida (mínimo 1).";invalid=true;}
+  else if(qty>product.qty){message=`¡No hay stock suficiente! Querés vender ${qty}, pero solo tenés ${product.qty} unidades.`;invalid=true;}
+  else message=`Stock suficiente: quedan ${product.qty-qty} unidades después de esta venta.`;
+ }else invalid=true;
+ info.textContent=message;info.classList.toggle("error",invalid);button.disabled=invalid;
+ return !invalid;
+}
+function addMovement(){
+ const type=document.getElementById("movType").value;
+ const accountId=Number(document.getElementById("movAccount").value);
+ const account=data.accounts.find(a=>a.id===accountId);
+ const category=document.getElementById("movCategory").value;
+ const isSale=type==="venta";
+ let amount=Number(document.getElementById("movAmount").value);
+ let saleDetails=null;
+ if(isSale){
+  const productId=Number(document.getElementById("saleProduct").value);
+  const product=data.products.find(p=>p.id===productId);
+  const qty=Number(document.getElementById("saleQty").value);
+  const unitPrice=product?Number(product.price):0;
+  if(!product){alert("Primero agregá y seleccioná un producto del inventario.");return}
+  if(!Number.isInteger(qty)||qty<=0){alert("Ingresá una cantidad vendida válida.");return}
+  if(qty>product.qty){validateSaleStock();alert(`No hay stock suficiente. Disponibles: ${product.qty} unidades.`);return}
+  if(!Number.isFinite(unitPrice)||unitPrice<=0){alert("El producto no tiene un precio de venta válido. Editalo en Productos.");return}
+  if(!Number.isFinite(amount)||amount<=0){alert("Ingresá un importe total válido.");return}
+  saleDetails={productId:product.id,productName:product.name,quantity:qty,unitPrice,stockAfter:product.qty-qty};
+ }
+ if(!account||!Number.isFinite(amount)||amount<=0){alert("Ingresá un importe válido y elegí una cuenta.");return}
+ if(type==="gasto"&&account.balance<amount){alert("No hay suficiente dinero en esa cuenta para registrar este gasto.");return}
+ let description=document.getElementById("movDescription").value.trim();
+ if(isSale){const saleText=`Venta: ${saleDetails.productName} × ${saleDetails.quantity}`;description=description?`${saleText} — ${description}`:saleText}
+ account.balance+=(type==="ingreso"||type==="venta")?amount:-amount;
+ if(saleDetails){const product=data.products.find(p=>p.id===saleDetails.productId);product.qty-=saleDetails.quantity;}
+ data.movements.push({id:id(),type:isSale?"venta":type,amount,accountId,accountName:account.name,category:isSale?"Ventas":category,description,date:Date.now(),...(saleDetails||{})});
+ document.getElementById("movAmount").value="";
+ document.getElementById("movDescription").value="";
+ document.getElementById("saleQty").value="1";
+ document.getElementById("saleProduct").value="";
+ document.getElementById("saleQty").value="1";
+ saveData();renderAll();showPage("inicio");
+}
+function deleteMovement(mid){
+ const m=data.movements.find(x=>x.id===mid);
+ if(!m)return;
+ if(!confirm("¿Eliminar este movimiento? El saldo de la cuenta se corregirá automáticamente."))return;
+ const a=data.accounts.find(x=>x.id===m.accountId);
+ if(a)a.balance+=(m.type==="ingreso"||m.type==="venta")?-m.amount:m.amount;
+ if(m.productId!==undefined&&m.quantity){const product=data.products.find(p=>p.id===m.productId);if(product)product.qty+=m.quantity;}
+ data.movements=data.movements.filter(x=>x.id!==mid);
+ saveData();renderAll();
+}
+function addAccount(){
+ const name=prompt("Nombre de la cuenta:");
+ if(!name||!name.trim())return;
+ const balance=Number(prompt("Saldo inicial de la cuenta:","0"));
+ if(!Number.isFinite(balance)||balance<0){alert("Saldo inválido.");return}
+ data.accounts.push({id:id(),name:name.trim(),balance});
+ saveData();renderAll();
+}
+function editAccount(aid){
+ const a=data.accounts.find(x=>x.id===aid);
+ if(!a)return;
+ const name=prompt("Nombre de la cuenta:",a.name);
+ if(name===null)return;
+ const balance=Number(prompt("Saldo actual:",String(a.balance)));
+ if(!Number.isFinite(balance)||balance<0){alert("Saldo inválido.");return}
+ a.name=name.trim()||a.name;a.balance=balance;
+ saveData();renderAll();
+}
+function addProduct(){
+ const name=document.getElementById("prodName").value.trim();
+ const cost=Number(document.getElementById("prodCost").value);
+ const price=Number(document.getElementById("prodPrice").value);
+ const qty=Number(document.getElementById("prodQty").value);
+ if(!name||!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0||!Number.isInteger(qty)||qty<0){alert("Completá correctamente el nombre, costo, precio de venta y cantidad.");return}
+ data.products.push({id:id(),name,cost,price,qty});
+ ["prodName","prodCost","prodPrice","prodQty"].forEach(x=>document.getElementById(x).value="");
+ saveData();renderAll();
+}
+function editProduct(pid){
+ const p=data.products.find(x=>x.id===pid);
+ if(!p)return;
+ document.getElementById("editProductId").value=String(pid);
+ document.getElementById("editProductName").value=p.name||"";
+ document.getElementById("editProductCost").value=Number(p.cost)||0;
+ document.getElementById("editProductPrice").value=Number(p.price)||0;
+ document.getElementById("editProductQty").value=Number(p.qty)||0;
+ document.getElementById("editProductDialog").showModal();
+}
+function saveProductEdit(event){
+ event.preventDefault();
+ const pid=Number(document.getElementById("editProductId").value);
+ const p=data.products.find(x=>x.id===pid);
+ if(!p)return;
+ const name=document.getElementById("editProductName").value.trim();
+ const cost=Number(document.getElementById("editProductCost").value);
+ const price=Number(document.getElementById("editProductPrice").value);
+ const qty=Number(document.getElementById("editProductQty").value);
+ if(!name||!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0||!Number.isInteger(qty)||qty<0){alert("Revisá los datos: el costo y el precio deben ser válidos y el stock un entero igual o mayor que cero.");return}
+ p.name=name;p.cost=cost;p.price=price;p.qty=qty;
+ document.getElementById("editProductDialog").close();
+ saveData();renderAll();
+}
+function deleteProduct(pid){
+ if(!confirm("¿Eliminar este producto del inventario?"))return;
+ data.products=data.products.filter(p=>p.id!==pid);
+ saveData();renderAll();
+}
+
+function calculateProfit(){
+ const cost=Number(document.getElementById("calcCost").value);
+ const price=Number(document.getElementById("calcPrice").value);
+ const fee=Number(document.getElementById("calcFee").value)||0;
+ const fixed=Number(document.getElementById("calcFixed").value)||0;
+ const extra=Number(document.getElementById("calcExtra").value)||0;
+ if(!Number.isFinite(cost)||!Number.isFinite(price)||cost<0||price<=0||fee<0||fixed<0||extra<0){alert("Revisá los importes ingresados.");return}
+ if(fee>=100){alert("La comisión porcentual debe ser menor al 100%.");return}
+ const commission=price*fee/100;
+ const profit=price-cost-commission-fixed-extra;
+ const minPrice=(cost+fixed+extra)/(1-fee/100);
+ const suggested=minPrice*1.30;
+ const margin=profit/price*100;
+ const name=document.getElementById("calcName").value.trim()||"Producto";
+ const result=document.getElementById("profitResult");
+ result.innerHTML=`
+  <div class="result">
+   <div class="card-title">GANANCIA NETA ESTIMADA</div>
+   <strong class="${profit>=0?"money-positive":"money-negative"}">${money(profit)}</strong>
+   <p><span class="pill ${profit>0?"green":"red"}">${profit>0?"CONVIENE":"NO CONVIENE"}</span></p>
+   <hr>
+   <div class="row"><span>Precio mínimo para no perder</span><strong>${money(minPrice)}</strong></div>
+   <div class="row" style="margin-top:10px"><span>Precio sugerido (+30%)</span><strong>${money(suggested)}</strong></div>
+   <div class="row" style="margin-top:10px"><span>Margen neto</span><strong>${margin.toFixed(1)}%</strong></div>
+   <div class="row" style="margin-top:10px"><span>Comisiones y gastos</span><strong>${money(commission+fixed+extra)}</strong></div>
+   <button class="btn secondary full" style="margin-top:13px" onclick="saveCatalog('${encodeURIComponent(name)}',${cost},${price},${profit})">Guardar en catálogo rentable</button>
+  </div>`;
+}
+function saveCatalog(encoded,cost,price,profit){
+ const name=decodeURIComponent(encoded);
+ data.catalog.push({id:id(),name,cost,price,profit});
+ saveData();renderCatalog();alert("Producto guardado en el catálogo.");
+}
+function renderCatalog(){
+ document.getElementById("catalogList").innerHTML=data.catalog.length?data.catalog.map(p=>`
+  <div class="item row">
+   <div><strong>${safe(p.name)}</strong><div class="muted">Venta ${money(p.price)} · Costo ${money(p.cost)}</div></div>
+   <div style="text-align:right"><strong class="${p.profit>=0?"money-positive":"money-negative"}">${money(p.profit)}</strong>
+   <div><button class="btn danger small-btn" onclick="deleteCatalog(${p.id})">Eliminar</button></div></div>
+  </div>`).join(""):'<div class="empty">Todavía no guardaste productos calculados.</div>';
+}
+function deleteCatalog(pid){
+ data.catalog=data.catalog.filter(p=>p.id!==pid);saveData();renderCatalog();
+}
+function calculatePack(){
+ const cost=Number(document.getElementById("packCost").value);
+ const price=Number(document.getElementById("packPrice").value);
+ const qty=Number(document.getElementById("packQty").value);
+ const extra=Number(document.getElementById("packExtra").value)||0;
+ if(!Number.isFinite(cost)||!Number.isFinite(price)||!Number.isInteger(qty)||cost<0||price<=0||qty<1||extra<0){alert("Revisá los datos del pack.");return}
+ const totalCost=cost*qty+extra;
+ const profit=price-totalCost;
+ const margin=profit/price*100;
+ document.getElementById("packResult").innerHTML=`
+  <div class="result">
+   <div class="card-title">GANANCIA DEL PACK</div>
+   <strong class="${profit>=0?"money-positive":"money-negative"}">${money(profit)}</strong>
+   <div class="row" style="margin-top:12px"><span>Costo total</span><strong>${money(totalCost)}</strong></div>
+   <div class="row"><span>Precio por unidad del pack</span><strong>${money(price/qty)}</strong></div>
+   <div class="row"><span>Margen</span><strong>${margin.toFixed(1)}%</strong></div>
+   <p><span class="pill ${profit>0?"green":"red"}">${profit>0?"PACK RENTABLE":"REVISAR PRECIO"}</span></p>
+  </div>`;
+}
+
+function addDebt(){
+ const type=document.getElementById("debtType").value;
+ const person=document.getElementById("debtPerson").value.trim();
+ const amount=Number(document.getElementById("debtAmount").value);
+ const date=document.getElementById("debtDate").value;
+ if(!person||!Number.isFinite(amount)||amount<=0){alert("Ingresá una persona y un importe válido.");return}
+ data.debts.push({id:id(),type,person,amount,date});
+ document.getElementById("debtPerson").value="";
+ document.getElementById("debtAmount").value="";
+ document.getElementById("debtDate").value="";
+ saveData();renderAll();
+}
+function renderDebts(){
+ document.getElementById("debtOwed").textContent=money(owedTotal());
+ document.getElementById("debtPay").textContent=money(payTotal());
+ const owed=data.debts.filter(d=>d.type==="owed");
+ const pay=data.debts.filter(d=>d.type==="pay");
+ const render=(arr,type)=>arr.length?arr.map(d=>`
+  <div class="item">
+   <div class="row">
+    <div><strong>${safe(d.person)}</strong><div class="muted">${d.date?"Vence: "+new Date(d.date+"T12:00:00").toLocaleDateString("es-AR"):"Sin vencimiento"}</div></div>
+    <strong class="${type==="owed"?"money-positive":"money-negative"}">${money(d.amount)}</strong>
+   </div>
+   <div class="actions">
+    <button class="btn ${type==="owed"?"success":"secondary"} small-btn" onclick="settleDebt(${d.id})">${type==="owed"?"Registrar cobro":"Registrar pago"}</button>
+    <button class="btn danger small-btn" onclick="deleteDebt(${d.id})">Eliminar</button>
+   </div>
+  </div>`).join(""):'<div class="empty">No hay registros pendientes.</div>';
+ document.getElementById("owedList").innerHTML=render(owed,"owed");
+ document.getElementById("payList").innerHTML=render(pay,"pay");
+}
+function settleDebt(did){
+ const d=data.debts.find(x=>x.id===did);
+ if(!d)return;
+ const msg=d.type==="owed"?"¿Registrar el cobro de esta deuda?":"¿Registrar el pago de esta deuda?";
+ if(!confirm(msg+" Se actualizará tu cuenta seleccionada."))return;
+ const accountId=Number(prompt("Ingresá el ID de la cuenta donde registrar el movimiento:\n"+data.accounts.map(a=>a.id+" - "+a.name).join("\n"),String(data.accounts[0]?.id||"")));
+ const account=data.accounts.find(a=>a.id===accountId);
+ if(!account){alert("No se encontró esa cuenta.");return}
+ if(d.type==="pay"&&account.balance<d.amount){alert("No hay saldo suficiente en esa cuenta.");return}
+ account.balance+=d.type==="owed"?d.amount:-d.amount;
+ data.movements.push({id:id(),type:d.type==="owed"?"ingreso":"gasto",amount:d.amount,accountId,accountName:account.name,category:"Deuda",description:(d.type==="owed"?"Cobro: ":"Pago: ")+d.person,date:Date.now()});
+ data.debts=data.debts.filter(x=>x.id!==did);
+ saveData();renderAll();
+}
+function deleteDebt(did){
+ if(!confirm("¿Eliminar este registro de deuda?"))return;
+ data.debts=data.debts.filter(d=>d.id!==did);saveData();renderAll();
+}
+
+function addGoal(){
+ const name=document.getElementById("goalName").value.trim();
+ const target=Number(document.getElementById("goalTarget").value);
+ const saved=Number(document.getElementById("goalSaved").value)||0;
+ if(!name||!Number.isFinite(target)||target<=0||!Number.isFinite(saved)||saved<0){alert("Completá correctamente los datos del objetivo.");return}
+ data.goals.push({id:id(),name,target,saved});
+ document.getElementById("goalName").value="";
+ document.getElementById("goalTarget").value="";
+ document.getElementById("goalSaved").value="0";
+ saveData();renderGoals();
+}
+function renderGoals(){
+ document.getElementById("goalsList").innerHTML=data.goals.length?data.goals.map(g=>{
+  const pct=Math.min(100,g.saved/g.target*100);
+  return `<div class="item">
+   <div class="row"><strong>${safe(g.name)}</strong><span class="pill green">${pct.toFixed(0)}%</span></div>
+   <div class="progress"><div style="width:${pct}%"></div></div>
+   <div class="row"><span class="muted">${money(g.saved)} de ${money(g.target)}</span><strong>${money(Math.max(0,g.target-g.saved))} restantes</strong></div>
+   <div class="actions">
+    <button class="btn success small-btn" onclick="contributeGoal(${g.id})">＋ Sumar ahorro</button>
+    <button class="btn danger small-btn" onclick="deleteGoal(${g.id})">Eliminar</button>
+   </div>
+  </div>`;
+ }).join(""):'<div class="empty">Todavía no creaste objetivos.</div>';
+}
+function contributeGoal(gid){
+ const g=data.goals.find(x=>x.id===gid);if(!g)return;
+ const amount=Number(prompt("¿Cuánto querés sumar a este objetivo?","0"));
+ if(!Number.isFinite(amount)||amount<=0)return;
+ g.saved+=amount;saveData();renderGoals();
+}
+function deleteGoal(gid){
+ if(!confirm("¿Eliminar este objetivo?"))return;
+ data.goals=data.goals.filter(g=>g.id!==gid);saveData();renderGoals();
+}
+
+function renderStats(){
+ const income=data.movements.filter(m=>m.type==="ingreso"||m.type==="venta").reduce((s,m)=>s+m.amount,0);
+ const expense=data.movements.filter(m=>m.type==="gasto").reduce((s,m)=>s+m.amount,0);
+ document.getElementById("statsIncome").textContent=money(income);
+ document.getElementById("statsExpense").textContent=money(expense);
+ drawMonthlyChart();drawCategoryChart();
+ document.getElementById("assetSummary").innerHTML=`
+  <div class="row"><span>Dinero en cuentas</span><strong>${money(totalAccounts())}</strong></div>
+  <hr><div class="row"><span>Inventario</span><strong>${money(inventoryTotal())}</strong></div>
+  <hr><div class="row"><span>Dinero que te deben</span><strong>${money(owedTotal())}</strong></div>
+  <hr><div class="row"><span>Deudas por pagar</span><strong>${money(payTotal())}</strong></div>
+  <hr><div class="row"><strong>Patrimonio neto</strong><strong>${money(netWorth())}</strong></div>`;
+}
+function drawMonthlyChart(){
+ const canvas=document.getElementById("monthlyChart");
+ const ctx=canvas.getContext("2d");
+ const w=canvas.width=canvas.clientWidth*2,h=canvas.height=420;
+ ctx.clearRect(0,0,w,h);
+ const months=[];
+ for(let i=5;i>=0;i--){
+  const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);
+  months.push({year:d.getFullYear(),month:d.getMonth(),label:d.toLocaleDateString("es-AR",{month:"short"})});
+ }
+ const vals=months.map(m=>{
+  const rows=data.movements.filter(x=>{
+   const d=new Date(x.date);return d.getFullYear()===m.year&&d.getMonth()===m.month;
+  });
+  return {label:m.label,inc:rows.filter(x=>x.type==="ingreso"||x.type==="venta").reduce((s,x)=>s+x.amount,0),exp:rows.filter(x=>x.type==="gasto").reduce((s,x)=>s+x.amount,0)};
+ });
+ const max=Math.max(1,...vals.flatMap(x=>[x.inc,x.exp]));
+ const pad=38,chartH=h-100,step=(w-pad*2)/6,barW=Math.min(25,step*.27);
+ ctx.font="22px sans-serif";ctx.textAlign="center";
+ vals.forEach((v,i)=>{
+  const x=pad+i*step+step/2;
+  const ih=v.inc/max*chartH,eh=v.exp/max*chartH;
+  ctx.fillStyle="#168653";ctx.fillRect(x-barW-2,h-65-ih,barW,ih);
+  ctx.fillStyle="#d33c45";ctx.fillRect(x+2,h-65-eh,barW,eh);
+  ctx.fillStyle=getComputedStyle(document.body).getPropertyValue("--muted");
+  ctx.fillText(v.label,x,h-27);
+ });
+ document.getElementById("chartLegend").textContent="■ Ingresos    ■ Gastos";
+}
+function drawCategoryChart(){
+ const canvas=document.getElementById("categoryChart");
+ const ctx=canvas.getContext("2d");
+ const w=canvas.width=canvas.clientWidth*2,h=420;
+ ctx.clearRect(0,0,w,h);
+ const map={};
+ data.movements.filter(m=>m.type==="gasto").forEach(m=>map[m.category]=(map[m.category]||0)+m.amount);
+ const entries=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+ const total=entries.reduce((s,x)=>s+x[1],0);
+ const colors=["#2855a0","#168653","#d38a2d","#bd4854","#7955aa","#2999a4","#79869b","#bc6b39"];
+ if(!entries.length){
+  ctx.fillStyle="#8994a5";ctx.font="25px sans-serif";ctx.textAlign="center";ctx.fillText("Todavía no hay gastos",w/2,h/2);
+  document.getElementById("categoryLegend").innerHTML='<p class="muted">Cuando registres gastos, aparecerá acá su distribución.</p>';return;
+ }
+ let start=-Math.PI/2;
+ entries.forEach((e,i)=>{
+  const angle=e[1]/total*Math.PI*2;
+  ctx.beginPath();ctx.moveTo(w/2,h/2);ctx.arc(w/2,h/2,145,start,start+angle);ctx.closePath();
+  ctx.fillStyle=colors[i%colors.length];ctx.fill();start+=angle;
+ });
+ document.getElementById("categoryLegend").innerHTML=entries.map((e,i)=>`
+  <div class="row" style="margin:8px 0"><span>${safe(e[0])}</span><strong>${money(e[1])} · ${(e[1]/total*100).toFixed(1)}%</strong></div>`).join("");
+}
+
+function saveSettings(){
+ data.settings.name=document.getElementById("profileName").value.trim();
+ data.settings.currency=document.getElementById("currency").value;
+ saveData();renderAll();alert("Configuración guardada.");
+}
+function setTheme(value){
+ data.settings.dark=value;saveData();document.body.classList.toggle("dark",value);
+}
+function setPrivacy(value){
+ data.settings.privacy=value;saveData();applyPrivacy();
+}
+function setGlassTransparency(value){
+ const amount=Math.max(0,Math.min(100,Number(value)||0));
+ data.settings.glassTransparency=amount;
+ const label=document.getElementById("glassValue");
+ if(label)label.textContent=amount+"%";
+ applyGlassTransparency();
+ saveData();
+}
+function applyGlassTransparency(){
+ const amount=Math.max(0,Math.min(100,Number(data.settings.glassTransparency ?? 78)));
+ /* 0 = panel más opaco; 100 = panel más transparente. */
+ const alpha=0.82-(amount/100)*0.70;
+ document.documentElement.style.setProperty("--glass-panel-alpha",alpha.toFixed(2));
+}
+function togglePrivacy(){
+ setPrivacy(!data.settings.privacy);
+ const toggle=document.getElementById("privacyToggle");
+ if(toggle)toggle.checked=data.settings.privacy;
+}
+function applyPrivacy(){
+ document.body.classList.toggle("privacy",!!data.settings.privacy);
+ let style=document.getElementById("privacyStyle");
+ if(!style){style=document.createElement("style");style.id="privacyStyle";document.head.appendChild(style)}
+ style.textContent=data.settings.privacy?`
+  #liquidTotal,#netWorth,#inventoryValue,#owedTotal,#payableTotal,
+  #debtOwed,#debtPay,#statsIncome,#statsExpense,
+  .item strong,.result strong,#assetSummary strong{filter:blur(7px);user-select:none}
+ `:"";
+}
+
+function exportBackup(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="NEXFIN-respaldo.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importBackup(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const incoming=JSON.parse(reader.result);
+   if(!incoming||!Array.isArray(incoming.accounts)||!Array.isArray(incoming.movements))throw new Error("Formato no válido");
+   if(!confirm("Esto reemplazará los datos actuales de NEXFIN. ¿Querés continuar?"))return;
+   data={...structuredClone(defaults),...incoming,settings:{...defaults.settings,...(incoming.settings||{})}};
+   saveData();renderAll();alert("Respaldo importado correctamente.");
+  }catch(e){alert("No se pudo importar el respaldo. Verificá que sea un archivo JSON de NEXFIN.")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+
+
+// Reflejo interactivo: la luz acompaña suavemente el movimiento sobre cada tarjeta.
+(function enableCardLight(){
+ const finePointer=window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+ if(!finePointer)return;
+ document.addEventListener('pointermove',event=>{
+  const card=event.target.closest('.card');
+  if(!card)return;
+  const rect=card.getBoundingClientRect();
+  card.style.setProperty('--pointer-x',((event.clientX-rect.left)/rect.width*100).toFixed(1)+'%');
+  card.style.setProperty('--pointer-y',((event.clientY-rect.top)/rect.height*100).toFixed(1)+'%');
+ },{passive:true});
+})();
+
+renderAll();
+updateSaleFields();
+</script>
+</body>
+</html>
