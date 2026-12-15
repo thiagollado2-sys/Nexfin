@@ -522,6 +522,17 @@ body.dark .card{background-image:radial-gradient(330px circle at var(--pointer-x
  .card:after{display:none!important}
 }
 
+
+.sale-panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+.sale-panel h3{margin:0 0 14px}
+.sale-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sale-info-box{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}
+.sale-info-box span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.sale-info-box strong{font-size:18px;overflow-wrap:anywhere}
+.stock-message{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--greenbg);color:var(--green);margin-top:10px}
+.stock-message.error{background:var(--redbg);color:var(--red);font-weight:700}
+#saveMovementBtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
 </style>
 </head>
 <body>
@@ -579,33 +590,40 @@ body.dark .card{background-image:radial-gradient(330px circle at var(--pointer-x
 
 <section class="page" id="page-nuevo">
  <h1>Nuevo movimiento</h1>
- <p class="subtitle">Registrá un ingreso o un gasto.</p>
- <div class="card">
+ <p class="subtitle">Registrá ingresos, gastos o ventas de tus productos.</p>
+ <div class="card" id="movementFormCard">
   <div class="field">
    <label>Tipo de movimiento</label>
-   <select id="movType"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option></select>
+   <select id="movType" onchange="updateSaleFields()"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option><option value="venta">Venta</option></select>
+  </div>
+  <div id="saleFields" class="sale-panel" style="display:none">
+   <h3>Detalle de la venta</h3>
+   <div class="field"><label>Producto</label><select id="saleProduct" onchange="selectSaleProduct()"></select></div>
+   <div class="sale-info-grid">
+    <div class="sale-info-box"><span>Precio por unidad</span><strong id="saleUnitPriceDisplay">—</strong></div>
+    <div class="sale-info-box"><span>Stock disponible</span><strong id="saleStockDisplay">—</strong></div>
+   </div>
+   <div class="field" style="margin-top:14px"><label>Cantidad que lleva el cliente</label><input id="saleQty" type="number" min="1" step="1" value="1" oninput="updateSaleAmount()"></div>
+   <div id="saleStockInfo" class="stock-message" aria-live="polite">Elegí un producto para ver el stock disponible.</div>
+  </div>
+  <div class="field" id="movAmountField">
+   <label id="movAmountLabel">Importe</label>
+   <input id="movAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 15000">
+   <div id="saleAmountHint" class="muted" style="display:none;margin-top:5px">Se calcula automáticamente, pero podés cambiar el importe si acordaste otro precio.</div>
   </div>
   <div class="field">
-   <label>Importe</label>
-   <input id="movAmount" type="number" min="0" step="0.01" placeholder="Ej. 15000">
-  </div>
-  <div class="field">
-   <label>Cuenta</label>
+   <label>¿A qué cuenta va el dinero?</label>
    <select id="movAccount"></select>
   </div>
-  <div class="field">
+  <div class="field" id="movCategoryField">
    <label>Categoría</label>
-   <select id="movCategory">
-    <option>Ventas</option><option>Trabajo</option><option>Comida</option>
-    <option>Transporte</option><option>Compras</option><option>Servicios</option>
-    <option>Negocio</option><option>Otros</option>
-   </select>
+   <select id="movCategory"><option>Ventas</option><option>Trabajo</option><option>Comida</option><option>Transporte</option><option>Compras</option><option>Servicios</option><option>Negocio</option><option>Otros</option></select>
   </div>
   <div class="field">
    <label>Descripción <span class="muted">(opcional)</span></label>
    <input id="movDescription" placeholder="¿De qué fue este movimiento?">
   </div>
-  <button class="btn full" onclick="addMovement()">Guardar movimiento</button>
+  <button class="btn full" id="saveMovementBtn" onclick="addMovement()">Guardar movimiento</button>
  </div>
 </section>
 
@@ -633,13 +651,28 @@ body.dark .card{background-image:radial-gradient(330px circle at var(--pointer-x
   <h2>Agregar producto</h2>
   <div class="field"><label>Nombre</label><input id="prodName" placeholder="Nombre del producto"></div>
   <div class="form-grid">
-   <div class="field"><label>Costo unitario</label><input id="prodCost" type="number" min="0" placeholder="0"></div>
-   <div class="field"><label>Cantidad</label><input id="prodQty" type="number" min="0" placeholder="0"></div>
+   <div class="field"><label>Costo unitario</label><input id="prodCost" type="number" min="0" step="0.01" placeholder="0"></div>
+   <div class="field"><label>Precio de venta</label><input id="prodPrice" type="number" min="0" step="0.01" placeholder="Ej. 5000"></div>
+   <div class="field"><label>Cantidad</label><input id="prodQty" type="number" min="0" step="1" placeholder="0"></div>
   </div>
   <button class="btn full" onclick="addProduct()">Guardar producto</button>
  </div>
  <div class="card"><h2>Inventario</h2><div id="productsList"></div></div>
 </section>
+
+<dialog id="editProductDialog" style="border:0;border-radius:18px;padding:22px;width:min(460px,calc(100% - 32px));box-shadow:0 18px 60px #0004">
+ <form id="editProductForm" onsubmit="saveProductEdit(event)">
+  <h2 style="margin-top:0">Editar producto</h2>
+  <input type="hidden" id="editProductId">
+  <div class="field"><label>Nombre</label><input id="editProductName" required></div>
+  <div class="form-grid">
+   <div class="field"><label>Costo unitario</label><input id="editProductCost" type="number" min="0" step="0.01" required></div>
+   <div class="field"><label>Precio de venta</label><input id="editProductPrice" type="number" min="0" step="0.01" required></div>
+   <div class="field"><label>Stock</label><input id="editProductQty" type="number" min="0" step="1" required></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn secondary" style="flex:1" onclick="document.getElementById('editProductDialog').close()">Cancelar</button><button type="submit" class="btn" style="flex:1">Guardar cambios</button></div>
+ </form>
+</dialog>
 
 <section class="page" id="page-ecommerce">
  <h1>Centro e-commerce</h1>
@@ -854,7 +887,7 @@ function showPage(name){
  if(page)page.classList.add("active");
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
  updateNavIndicator();
- if(name==="nuevo")refreshAccountOptions();
+ if(name==="nuevo"){refreshAccountOptions();refreshSaleProductOptions();updateSaleFields();}
  if(name==="estadisticas")renderStats();
  window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -892,6 +925,7 @@ document.getElementById("greetingText").textContent =
  document.getElementById("glassValue").textContent=glassValue+"%";
  applyGlassTransparency();
  refreshAccountOptions();
+ refreshSaleProductOptions();
  renderHome();renderAccounts();renderMovements();renderProducts();
  renderDebts();renderGoals();renderCatalog();applyPrivacy();
 }
@@ -904,8 +938,8 @@ function renderHome(){
  const recent=[...data.movements].sort((a,b)=>b.date-a.date).slice(0,5);
  document.getElementById("recentActivity").innerHTML=recent.length?recent.map(m=>`
   <div class="item row">
-   <div><strong>${safe(m.description||m.category)}</strong><div class="muted">${safe(m.category)} · ${new Date(m.date).toLocaleDateString("es-AR")}</div></div>
-   <strong class="${m.type==="ingreso"?"money-positive":"money-negative"}">${m.type==="ingreso"?"+":"−"}${money(m.amount)}</strong>
+   <div><strong>${safe(m.description||m.category)}</strong><div class="muted">${m.type==="venta"?"Venta":safe(m.category)} · ${new Date(m.date).toLocaleDateString("es-AR")}</div>${m.productId!==undefined&&m.quantity?`<div class="muted" style="margin-top:5px">${safe(m.productName)}: ${m.quantity} × ${money(m.unitPrice)} = ${money(m.amount)} · Stock restante: ${m.stockAfter}</div>`:""}</div>
+   <strong class="${(m.type==="ingreso"||m.type==="venta")?"money-positive":"money-negative"}">${(m.type==="ingreso"||m.type==="venta")?"+":"−"}${money(m.amount)}</strong>
   </div>`).join(""):'<div class="empty">Todavía no hay movimientos.</div>';
 }
 function renderAccounts(){
@@ -920,32 +954,102 @@ function renderMovements(){
  const list=[...data.movements].sort((a,b)=>b.date-a.date);
  document.getElementById("movementsList").innerHTML=list.length?list.map(m=>`
   <div class="item row">
-   <div><strong>${safe(m.description||m.category)}</strong><div class="muted">${safe(m.category)} · ${safe(m.accountName)} · ${new Date(m.date).toLocaleDateString("es-AR")}</div></div>
-   <div style="text-align:right"><strong class="${m.type==="ingreso"?"money-positive":"money-negative"}">${m.type==="ingreso"?"+":"−"}${money(m.amount)}</strong>
+   <div><strong>${safe(m.description||m.category)}</strong><div class="muted">${m.type==="venta"?"Venta":safe(m.category)} · ${safe(m.accountName)} · ${new Date(m.date).toLocaleDateString("es-AR")}</div>${m.productId!==undefined&&m.quantity?`<div class="muted" style="margin-top:5px">${safe(m.productName)}: ${m.quantity} × ${money(m.unitPrice)} = ${money(m.amount)} · Stock restante: ${m.stockAfter}</div>`:""}</div>
+   <div style="text-align:right"><strong class="${(m.type==="ingreso"||m.type==="venta")?"money-positive":"money-negative"}">${(m.type==="ingreso"||m.type==="venta")?"+":"−"}${money(m.amount)}</strong>
    <div><button class="btn danger small-btn" onclick="deleteMovement(${m.id})">Eliminar</button></div></div>
   </div>`).join(""):'<div class="empty">Todavía no registraste movimientos.</div>';
 }
 function renderProducts(){
  document.getElementById("productsList").innerHTML=data.products.length?data.products.map(p=>`
   <div class="item row">
-   <div><strong>${safe(p.name)}</strong><div class="muted">${p.qty} unidades · Costo ${money(p.cost)} c/u</div></div>
+   <div><strong>${safe(p.name)}</strong><div class="muted">${p.qty} unidades · Costo ${money(p.cost)} c/u · Venta ${money(p.price||0)} c/u</div></div>
    <div style="text-align:right"><strong>${money(p.qty*p.cost)}</strong>
-   <div><button class="btn danger small-btn" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>
+   <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px"><button class="btn secondary small-btn" onclick="editProduct(${p.id})">Editar</button><button class="btn danger small-btn" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>
   </div>`).join(""):'<div class="empty">Todavía no agregaste productos.</div>';
+}
+function updateSaleFields(){
+ const type=document.getElementById("movType").value;
+ const isSale=type==="venta";
+ document.getElementById("saleFields").style.display=isSale?"block":"none";
+ document.getElementById("movCategoryField").style.display=isSale?"none":"block";
+ document.getElementById("movAmountLabel").textContent=isSale?"Importe total de la venta":"Importe";
+ document.getElementById("saleAmountHint").style.display=isSale?"block":"none";
+ if(isSale){document.getElementById("movCategory").value="Ventas";refreshSaleProductOptions();}
+ validateSaleStock();
+}
+function refreshSaleProductOptions(){
+ const sel=document.getElementById("saleProduct");if(!sel)return;
+ const previous=sel.value;
+ sel.innerHTML=data.products.length?'<option value="">Seleccioná un producto</option>'+data.products.map(p=>`<option value="${p.id}">${safe(p.name)} — ${p.qty} disponibles</option>`).join(""):'<option value="">No hay productos cargados</option>';
+ if(data.products.some(p=>String(p.id)===previous))sel.value=previous;
+ selectSaleProduct();
+}
+function selectSaleProduct(){
+ const productId=Number(document.getElementById("saleProduct").value);
+ const product=data.products.find(p=>p.id===productId);
+ document.getElementById("saleUnitPriceDisplay").textContent=product?money(Number(product.price)||0):"—";
+ document.getElementById("saleStockDisplay").textContent=product?`${product.qty} unidades`:"—";
+ updateSaleAmount();
+}
+function updateSaleAmount(){
+ const productId=Number(document.getElementById("saleProduct")?.value);
+ const product=data.products.find(p=>p.id===productId);
+ const qty=Number(document.getElementById("saleQty")?.value);
+ const price=product?Number(product.price):0;
+ const amountInput=document.getElementById("movAmount");
+ if(product&&Number.isInteger(qty)&&qty>0&&Number.isFinite(price)&&price>0)amountInput.value=(qty*price).toFixed(2);
+ else amountInput.value="";
+ validateSaleStock();
+}
+function validateSaleStock(){
+ const isSale=document.getElementById("movType")?.value==="venta";
+ const productId=Number(document.getElementById("saleProduct")?.value);
+ const product=data.products.find(p=>p.id===productId);
+ const qty=Number(document.getElementById("saleQty")?.value);
+ const info=document.getElementById("saleStockInfo");
+ const button=document.getElementById("saveMovementBtn");
+ if(!isSale){button.disabled=false;return true;}
+ let message="Elegí un producto para ver el stock disponible.";let invalid=false;
+ if(product){
+  if(!Number.isInteger(qty)||qty<1){message="Ingresá una cantidad válida (mínimo 1).";invalid=true;}
+  else if(qty>product.qty){message=`¡No hay stock suficiente! Querés vender ${qty}, pero solo tenés ${product.qty} unidades.`;invalid=true;}
+  else message=`Stock suficiente: quedan ${product.qty-qty} unidades después de esta venta.`;
+ }else invalid=true;
+ info.textContent=message;info.classList.toggle("error",invalid);button.disabled=invalid;
+ return !invalid;
 }
 function addMovement(){
  const type=document.getElementById("movType").value;
- const amount=Number(document.getElementById("movAmount").value);
  const accountId=Number(document.getElementById("movAccount").value);
  const account=data.accounts.find(a=>a.id===accountId);
+ const category=document.getElementById("movCategory").value;
+ const isSale=type==="venta";
+ let amount=Number(document.getElementById("movAmount").value);
+ let saleDetails=null;
+ if(isSale){
+  const productId=Number(document.getElementById("saleProduct").value);
+  const product=data.products.find(p=>p.id===productId);
+  const qty=Number(document.getElementById("saleQty").value);
+  const unitPrice=product?Number(product.price):0;
+  if(!product){alert("Primero agregá y seleccioná un producto del inventario.");return}
+  if(!Number.isInteger(qty)||qty<=0){alert("Ingresá una cantidad vendida válida.");return}
+  if(qty>product.qty){validateSaleStock();alert(`No hay stock suficiente. Disponibles: ${product.qty} unidades.`);return}
+  if(!Number.isFinite(unitPrice)||unitPrice<=0){alert("El producto no tiene un precio de venta válido. Editalo en Productos.");return}
+  if(!Number.isFinite(amount)||amount<=0){alert("Ingresá un importe total válido.");return}
+  saleDetails={productId:product.id,productName:product.name,quantity:qty,unitPrice,stockAfter:product.qty-qty};
+ }
  if(!account||!Number.isFinite(amount)||amount<=0){alert("Ingresá un importe válido y elegí una cuenta.");return}
  if(type==="gasto"&&account.balance<amount){alert("No hay suficiente dinero en esa cuenta para registrar este gasto.");return}
- const category=document.getElementById("movCategory").value;
- const description=document.getElementById("movDescription").value.trim();
- account.balance+=type==="ingreso"?amount:-amount;
- data.movements.push({id:id(),type,amount,accountId,accountName:account.name,category,description,date:Date.now()});
+ let description=document.getElementById("movDescription").value.trim();
+ if(isSale){const saleText=`Venta: ${saleDetails.productName} × ${saleDetails.quantity}`;description=description?`${saleText} — ${description}`:saleText}
+ account.balance+=(type==="ingreso"||type==="venta")?amount:-amount;
+ if(saleDetails){const product=data.products.find(p=>p.id===saleDetails.productId);product.qty-=saleDetails.quantity;}
+ data.movements.push({id:id(),type:isSale?"venta":type,amount,accountId,accountName:account.name,category:isSale?"Ventas":category,description,date:Date.now(),...(saleDetails||{})});
  document.getElementById("movAmount").value="";
  document.getElementById("movDescription").value="";
+ document.getElementById("saleQty").value="1";
+ document.getElementById("saleProduct").value="";
+ document.getElementById("saleQty").value="1";
  saveData();renderAll();showPage("inicio");
 }
 function deleteMovement(mid){
@@ -953,7 +1057,8 @@ function deleteMovement(mid){
  if(!m)return;
  if(!confirm("¿Eliminar este movimiento? El saldo de la cuenta se corregirá automáticamente."))return;
  const a=data.accounts.find(x=>x.id===m.accountId);
- if(a)a.balance+=m.type==="ingreso"?-m.amount:m.amount;
+ if(a)a.balance+=(m.type==="ingreso"||m.type==="venta")?-m.amount:m.amount;
+ if(m.productId!==undefined&&m.quantity){const product=data.products.find(p=>p.id===m.productId);if(product)product.qty+=m.quantity;}
  data.movements=data.movements.filter(x=>x.id!==mid);
  saveData();renderAll();
 }
@@ -978,10 +1083,35 @@ function editAccount(aid){
 function addProduct(){
  const name=document.getElementById("prodName").value.trim();
  const cost=Number(document.getElementById("prodCost").value);
+ const price=Number(document.getElementById("prodPrice").value);
  const qty=Number(document.getElementById("prodQty").value);
- if(!name||!Number.isFinite(cost)||cost<0||!Number.isInteger(qty)||qty<0){alert("Completá correctamente el nombre, costo y cantidad.");return}
- data.products.push({id:id(),name,cost,qty});
- ["prodName","prodCost","prodQty"].forEach(x=>document.getElementById(x).value="");
+ if(!name||!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0||!Number.isInteger(qty)||qty<0){alert("Completá correctamente el nombre, costo, precio de venta y cantidad.");return}
+ data.products.push({id:id(),name,cost,price,qty});
+ ["prodName","prodCost","prodPrice","prodQty"].forEach(x=>document.getElementById(x).value="");
+ saveData();renderAll();
+}
+function editProduct(pid){
+ const p=data.products.find(x=>x.id===pid);
+ if(!p)return;
+ document.getElementById("editProductId").value=String(pid);
+ document.getElementById("editProductName").value=p.name||"";
+ document.getElementById("editProductCost").value=Number(p.cost)||0;
+ document.getElementById("editProductPrice").value=Number(p.price)||0;
+ document.getElementById("editProductQty").value=Number(p.qty)||0;
+ document.getElementById("editProductDialog").showModal();
+}
+function saveProductEdit(event){
+ event.preventDefault();
+ const pid=Number(document.getElementById("editProductId").value);
+ const p=data.products.find(x=>x.id===pid);
+ if(!p)return;
+ const name=document.getElementById("editProductName").value.trim();
+ const cost=Number(document.getElementById("editProductCost").value);
+ const price=Number(document.getElementById("editProductPrice").value);
+ const qty=Number(document.getElementById("editProductQty").value);
+ if(!name||!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0||!Number.isInteger(qty)||qty<0){alert("Revisá los datos: el costo y el precio deben ser válidos y el stock un entero igual o mayor que cero.");return}
+ p.name=name;p.cost=cost;p.price=price;p.qty=qty;
+ document.getElementById("editProductDialog").close();
  saveData();renderAll();
 }
 function deleteProduct(pid){
@@ -1141,7 +1271,7 @@ function deleteGoal(gid){
 }
 
 function renderStats(){
- const income=data.movements.filter(m=>m.type==="ingreso").reduce((s,m)=>s+m.amount,0);
+ const income=data.movements.filter(m=>m.type==="ingreso"||m.type==="venta").reduce((s,m)=>s+m.amount,0);
  const expense=data.movements.filter(m=>m.type==="gasto").reduce((s,m)=>s+m.amount,0);
  document.getElementById("statsIncome").textContent=money(income);
  document.getElementById("statsExpense").textContent=money(expense);
@@ -1167,7 +1297,7 @@ function drawMonthlyChart(){
   const rows=data.movements.filter(x=>{
    const d=new Date(x.date);return d.getFullYear()===m.year&&d.getMonth()===m.month;
   });
-  return {label:m.label,inc:rows.filter(x=>x.type==="ingreso").reduce((s,x)=>s+x.amount,0),exp:rows.filter(x=>x.type==="gasto").reduce((s,x)=>s+x.amount,0)};
+  return {label:m.label,inc:rows.filter(x=>x.type==="ingreso"||x.type==="venta").reduce((s,x)=>s+x.amount,0),exp:rows.filter(x=>x.type==="gasto").reduce((s,x)=>s+x.amount,0)};
  });
  const max=Math.max(1,...vals.flatMap(x=>[x.inc,x.exp]));
  const pad=38,chartH=h-100,step=(w-pad*2)/6,barW=Math.min(25,step*.27);
@@ -1285,6 +1415,7 @@ function importBackup(event){
 })();
 
 renderAll();
+updateSaleFields();
 </script>
 </body>
 </html>
